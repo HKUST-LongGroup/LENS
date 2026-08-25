@@ -1,0 +1,60 @@
+# LLaVA-OneVision-7B backbone experiment (llava-hf/llava-onevision-qwen2-7b-ov-hf).
+# Overrides only what differs from configs/default.yaml.
+#
+# LLaVA-OneVision = SigLIP vision tower + Qwen2-7B LM. Despite the "LLaVA" name it does NOT
+# use the vendored LLaVA-1.5 path; it subclasses the generic backbone for the fusion-head
+# build (mirrors a Qwen2 layer, warm-started from its middle layers).
+# Standard 1-D RoPE (no Qwen2-VL-style M-RoPE).
+#
+# The backbone supports both of LLaVA-OneVision's image-token layouts, selected by
+# model.backbone.native_resolution (see lens/models/backbones/llava_onevision_backbone.py);
+# either way the attention is traced back to image space along the arrangement the tokenizer
+# produced:
+#   * AnyRes (native_resolution: true) -- the processor tiles the image and the attention is
+#     restored from the crop arrangement (base tile + gh x (gw+1) crop grid, one newline per
+#     row), e.g. a ~54x54 heatmap for a 1024 input, at ~3x the visual tokens.
+#   * single base tile (default)       -- the SigLIP vision tower + projector run on one
+#     image_hw x image_hw tile -> exactly grid^2 = 27x27 = 729 patch embeddings, which the
+#     conditioner reads as a square grid. num_image_tokens / image_hw below configure this
+#     mode; if scripts/smoke_backbone.py reports a different (square) SigLIP count, set
+#     num_image_tokens to it.
+
+model:
+  backbone:
+    name: llava-onevision-7b
+    model_name: llava-hf/llava-onevision-qwen2-7b-ov-hf
+    hidden_size: 3584                     # Qwen2-7B hidden size
+    num_image_tokens: 729                 # 27x27 SigLIP base grid at image_hw=384 (confirm via smoke test)
+    selected_layer_id: 14                 # ~middle of Qwen2-7B's 28 layers
+    grounding_init_start_layer: 14        # warm-start fusion head from Qwen2 layers 14-15
+    image_hw: 384                         # SigLIP base resolution (vision tower native input size)
+    # Uncomment to read the attention off LLaVA-OneVision's AnyRes crop grid instead of the
+    # single base tile (see the header). num_image_tokens / image_hw then apply only to the
+    # single-tile mode.
+    # native_resolution: true
+
+train:
+  save_dir: ./save_dir
+  train_per_steps: 100
+  save_viz: true
+  base_lr: 5.0e-5
+  batch_size: 2
+  use_wandb: false
+  gradient_accumulation_steps: 4
+
+eval:
+#  dataset_dir: /path/to/lisa_data/
+  dataset_dir: /path/to/lisa_data/
+#  log_dir: /ssd1/flows/logs
+  log_dir: ./flows/logs_new
+  workers: 4
+  save_viz: true
+  val_dataset: refcocog                     # ReasonSeg | refcoco | refcoco+ | refcocog
+  val_split: test                              # val | test | testA | testB
+
+
+data:
+  dataset_dir: /path/to/lisa_data/
+#  dataset_dir: /path/to/lisa_data/
+#  sample_rates: "9,1,0,1"
+  sample_rates: "9,1,0,1"

@@ -1,0 +1,53 @@
+# Qwen2-VL-2B backbone experiment.
+# Overrides only what differs from configs/default.yaml.
+#
+# Requires a transformers version that ships Qwen2VLForConditionalGeneration (>= 4.45).
+# Qwen2-VL's visual-token grid follows the input resolution; model.backbone.native_resolution
+# selects which arrangement the attention is reshaped along:
+#   * native_resolution: true  -- the processor's smart_resize keeps the image at its own
+#     resolution and the grid comes from image_grid_thw (e.g. ~35x35 for a 1024 input,
+#     at ~2x the visual tokens); image_hw is then unused.
+#   * default (false)          -- the image is squared to image_hw, a multiple of 28
+#     (patch 14 * spatial-merge 2), for a fixed grid: 672 -> 24x24 = 576 tokens,
+#     448 -> 16x16 = 256 (keep num_image_tokens in sync).
+# The fusion head mirrors a Qwen2 layer and is warm-started from Qwen2-VL's MIDDLE layers.
+
+model:
+  backbone:
+    name: qwen2-vl-2b
+    model_name: Qwen/Qwen2-VL-2B-Instruct
+    hidden_size: 1536
+    num_image_tokens: 576
+    selected_layer_id: 20                # ~middle of Qwen2-VL-2B's 28 layers
+    grounding_init_start_layer: 20
+    trust_remote_code: false
+    image_hw: 672
+    # Uncomment to read the attention off Qwen2-VL's own dynamic-resolution grid instead of
+    # the fixed image_hw square (see the header).
+    # native_resolution: true
+    # native_max_pixels: 1003520          # optional pixel budget (lower this if you OOM)
+
+train:
+#  save_dir: /ssd1/save_dir_qwen
+  save_dir: ./save_dir_qwen
+  train_per_steps: 100
+  save_viz: true
+  base_lr: 5.0e-5
+  batch_size: 2
+  gradient_accumulation_steps: 4
+
+eval:
+#  dataset_dir: /path/to/lisa_data/
+  dataset_dir: /path/to/lisa_data/
+#  log_dir: /ssd1/flows/logs
+  log_dir: ./flows/logs
+  workers: 4
+  save_viz: true
+  val_dataset: ReasonSeg                     # ReasonSeg | refcoco | refcoco+ | refcocog
+  val_split: val                             # val | test | testA | testB
+
+
+data:
+  dataset_dir: /path/to/lisa_data/
+#  dataset_dir: /path/to/lisa_data/
+  sample_rates: "9,1,0,1"
