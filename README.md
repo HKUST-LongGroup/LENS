@@ -1,4 +1,8 @@
-# LENS
+# LENS — Robust Reasoning Segmentation for Open-World MLLMs without Catastrophic Forgetting
+
+[IJCV 2026](https://doi.org/10.1007/s11263-026-03118-1) · [arXiv](https://arxiv.org/abs/2510.16785)
+
+The multimodal backbone stays fixed. The segmentation head still requires training. The study evaluates whether adding segmentation affects open-world generalization and investigates catastrophic forgetting. Compare segmentation and general visual reasoning on the same backbone. The earlier preprint title was “Segmentation as A Plug-and-Play Capability for Frozen Multimodal LLMs”. The IJCV article and arXiv record below identify the same work.
 
 Reasoning segmentation with **LENS**: an LLaVA-based multimodal conditioner reads the text
 prompt and image, turns the language→image attention into a heatmap and a set of
@@ -257,3 +261,17 @@ on the main process only, for the first `max_viz` batches of each epoch. Control
 `TrainConfig.save_viz` / `TrainConfig.max_viz`. (Over many epochs this can add up — lower
 `max_viz` if disk is tight.)
 
+## Citation
+
+```bibtex
+@article{liu2026LENS,
+  title = {Robust Reasoning Segmentation for Open-World MLLMs without Catastrophic Forgetting},
+  author = {Jiazhen Liu and Long Chen},
+  year = {2026},
+  journal = {International Journal of Computer Vision},
+  volume = {134},
+  pages = {515},
+  doi = {10.1007/s11263-026-03118-1},
+  url = {https://doi.org/10.1007/s11263-026-03118-1}
+}
+```
