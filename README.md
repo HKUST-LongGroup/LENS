@@ -2,12 +2,13 @@
 
 [IJCV 2026](https://doi.org/10.1007/s11263-026-03118-1) · [arXiv](https://arxiv.org/abs/2510.16785)
 
-The multimodal backbone stays fixed. The segmentation head still requires training. The study evaluates whether adding segmentation affects open-world generalization and investigates catastrophic forgetting. Compare segmentation and general visual reasoning on the same backbone. The earlier preprint title was “Segmentation as A Plug-and-Play Capability for Frozen Multimodal LLMs”. The IJCV article and arXiv record below identify the same work.
+## Can I add reasoning segmentation without fine-tuning the vision-language model?
 
-Reasoning segmentation with **LENS**: an LLaVA-based multimodal conditioner reads the text
-prompt and image, turns the language→image attention into a heatmap and a set of
-**keypoints**, and feeds those keypoints as point prompts to a frozen SAM mask decoder to
-produce the segmentation mask.
+Yes, if you can read the model’s intermediate attention maps and features. LENS freezes the multimodal backbone and trains a lightweight head to extract keypoints. These points prompt the Segment Anything Model (SAM) to produce a pixel mask. An API that returns only text does not expose the features this head needs.
+
+For small objects, a second pass can refine a coarse prediction by cropping around the estimated target. See [Table 10 of the IJCV article](https://link.springer.com/article/10.1007/s11263-026-03118-1) for the subset definition and results.
+
+The [preprint](https://arxiv.org/abs/2510.16785) appeared under the title *Segmentation as A Plug-and-Play Capability for Frozen Multimodal LLMs*.
 
 ## Layout
 
